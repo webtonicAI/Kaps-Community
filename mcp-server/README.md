@@ -9,7 +9,7 @@ Full guide: **[kaps.ai → Info → MCP Setup](https://kaps.ai/#/info/mcp)**. Th
 
 ## Use it with your key
 
-You need a Kaps API key (it starts with `ksk_live_`; [make one in your account](https://kaps.ai/#/api)) and Node 18 or
+You need a Kaps API key (it starts with `ksk_live_`; [make one in your account](https://kaps.ai/#/api)) and Node 20 or
 later.
 
 **Claude Desktop, Cursor** (in `claude_desktop_config.json` or `.cursor/mcp.json`):
