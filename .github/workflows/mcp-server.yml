@@ -4,22 +4,28 @@ on:
   push:
     paths:
       - "mcp-server/**"
+      - ".github/workflows/mcp-server.yml"
   pull_request:
     paths:
       - "mcp-server/**"
+      - ".github/workflows/mcp-server.yml"
 
 jobs:
-  build:
+  smoke:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20, 22]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "lts/*"
+          node-version: ${{ matrix.node }}
           cache: npm
           cache-dependency-path: mcp-server/package-lock.json
-      - name: Install and build
+      # The built package, run as it ships: stdio, the hosted server and the one-file handler, against a stand-in API.
+      - name: Install and run the package
         working-directory: mcp-server
         run: |
           npm ci
-          npm run build
+          npm test
