@@ -1,25 +1,49 @@
 {
   "name": "@kaps_ai/mcp-server",
-  "version": "0.1.0",
-  "description": "MCP server for the Kaps captioned video render API",
+  "version": "1.0.0",
+  "description": "The Kaps MCP server: add a talking-head video, read what Kaps made of it, change it and export it, from Claude, ChatGPT, Cursor or any MCP client.",
   "type": "module",
-  "bin": { "kaps-mcp": "dist/index.js" },
-  "main": "dist/index.js",
-  "files": ["dist", "README.md", "LICENSE"],
+  "bin": {
+    "kaps-mcp": "dist/stdio.js"
+  },
+  "exports": {
+    ".": "./dist/stdio.js",
+    "./http": "./dist/http.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "build": "tsc",
-    "start": "node dist/index.js",
-    "dev": "tsc --watch",
-    "prepublishOnly": "npm run build"
+    "test": "node test/smoke.mjs",
+    "start:http": "node dist/node.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.4",
-    "zod": "^3.23.8"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
   },
-  "devDependencies": {
-    "@types/node": "^20.12.12",
-    "typescript": "^5.5.3"
+  "keywords": [
+    "kaps",
+    "mcp",
+    "model-context-protocol",
+    "video",
+    "captions"
+  ],
+  "homepage": "https://kaps.ai/#/info/mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webtonicAI/Kaps-Community.git",
+    "directory": "mcp-server"
   },
-  "engines": { "node": ">=18" },
-  "publishConfig": { "access": "public" }
+  "bugs": {
+    "url": "https://github.com/webtonicAI/Kaps-Community/issues"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
 }

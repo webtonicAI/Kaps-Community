@@ -1,58 +1,18 @@
-# `@kaps_ai/mcp-server`
+# Kaps MCP server
 
-MCP server for the [Kaps](https://kaps.ai) render API. Published as **`@kaps_ai/mcp-server`**. The CLI binary is **`kaps-mcp`**.
+[Kaps](https://kaps.ai) edits talking-head videos on its own: captions, animated text for the lines that matter, emojis
+and sound, in a theme. This server lets Claude, Cursor or any other MCP client do it for you: add a video, read what
+Kaps made of it, change it, export it.
 
-Docs and API keys: **[kaps.ai → Info → MCP Setup](https://kaps.ai/info?doc=mcp)**
+Full guide: **[kaps.ai → Info → MCP Setup](https://kaps.ai/#/info/mcp)**. The calls underneath:
+**[kaps.ai → Info → API](https://kaps.ai/#/info/api)**.
 
-## Tools
+## Use it with your key
 
-| Tool | Description |
-| ---- | ----------- |
-| `get_credits` | Credit balance for the API key owner. |
-| `estimate_render` | Preflight credit cost without creating a render. |
-| `render_captioned_video` | Start a render with a caption recipe; pass either a public `video_url` or `asset_id`. Use `wait: true` to block until completion (up to ~4 minutes). |
-| `get_render_status` | Poll status for a `request_id` returned from create. |
-| `list_recipes` | List caption recipes available to your API key. |
+You need a Kaps API key (it starts with `ksk_live_`; [make one in your account](https://kaps.ai/#/api)) and Node 20 or
+later.
 
-HTTP fields: **[kaps.ai → Info → API Reference](https://kaps.ai/info?doc=api)**.
-
-## Requirements
-
-- Node.js 18+
-- A Kaps account, API key (`ksk_live_…`), and API base URL (`KAPS_API_URL`)
-
-## Environment variables
-
-| Variable | Required | Description |
-| -------- | :------: | ----------- |
-| `KAPS_API_KEY` | yes | API key from Studio → **API** in Kaps. |
-| `KAPS_API_URL` | yes | Kaps API base URL, e.g. `https://api.kaps.ai/functions/v1`. |
-
-## Install and build (from this repo)
-
-```bash
-cd mcp-server
-npm install
-npm run build
-```
-
-Run locally after build:
-
-```bash
-KAPS_API_KEY=ksk_live_... \
-KAPS_API_URL=https://api.kaps.ai/functions/v1 \
-  node dist/index.js
-```
-
-Or use the package binary name once installed: `kaps-mcp`.
-
-## Published package usage (`npx`)
-
-After the package is published to npm:
-
-### Claude Desktop
-
-`claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`, Windows: `%APPDATA%\Claude\claude_desktop_config.json`):
+**Claude Desktop, Cursor** (in `claude_desktop_config.json` or `.cursor/mcp.json`):
 
 ```json
 {
@@ -60,53 +20,58 @@ After the package is published to npm:
     "kaps": {
       "command": "npx",
       "args": ["-y", "@kaps_ai/mcp-server"],
-      "env": {
-        "KAPS_API_KEY": "ksk_live_...",
-        "KAPS_API_URL": "https://api.kaps.ai/functions/v1"
-      }
+      "env": { "KAPS_API_KEY": "ksk_live_..." }
     }
   }
 }
 ```
 
-### Cursor
+**Claude Code:**
 
-`%USERPROFILE%\.cursor\mcp.json` (Windows) or `~/.cursor/mcp.json` (macOS/Linux), or project `.cursor/mcp.json`:
-
-```json
-{
-  "mcpServers": {
-    "kaps": {
-      "command": "npx",
-      "args": ["-y", "@kaps_ai/mcp-server"],
-      "env": {
-        "KAPS_API_KEY": "ksk_live_...",
-        "KAPS_API_URL": "https://api.kaps.ai/functions/v1"
-      }
-    }
-  }
-}
+```sh
+claude mcp add kaps --env KAPS_API_KEY=ksk_live_... -- npx -y @kaps_ai/mcp-server
 ```
 
-### Local development (absolute path)
+Then ask for what you want: "Add this video to Kaps and make the title shorter", "Export my last video in 1080p".
 
-If `npx` is not suitable, point the client at the built entrypoint:
+| Setting | |
+|---|---|
+| `KAPS_API_KEY` | Your Kaps API key. Required. |
+| `KAPS_API_URL` | The Kaps API's address. Only needed when it isn't Kaps' own (`https://api.kaps.ai/functions/v1/api-v2`). |
 
-```json
-{
-  "mcpServers": {
-    "kaps": {
-      "command": "node",
-      "args": ["C:/absolute/path/to/kaps-community/mcp-server/dist/index.js"],
-      "env": {
-        "KAPS_API_KEY": "ksk_live_...",
-        "KAPS_API_URL": "https://api.kaps.ai/functions/v1"
-      }
-    }
-  }
-}
+## The tools
+
+| Tool | What it does | Changes anything? |
+|---|---|---|
+| `list_themes` | The themes a video can have. | No |
+| `list_looks` | The looks a piece of on-screen text can be swapped to. | No |
+| `get_credits` | The credits your account can spend, and your plan. | No |
+| `list_videos` | Your videos, newest first. | No |
+| `add_video` | Adds a video, from a link or from your computer through a page you open. Kaps then edits it. 1 credit a minute. | Yes |
+| `get_video` | Where a video stands: preparing, editing, ready. | No |
+| `read_video` | What was said and the whole edit, in one answer. | No |
+| `edit_video` | Swap a look, turn on-screen text back into captions, rewrite a line, fix or hide a word, change the theme, the switches or a cut pause. | Yes |
+| `undo_edit` | Takes the latest change back. | Yes |
+| `export_video` | Exports the MP4: on your computer for free, or in the cloud for credits. | Yes |
+| `get_export` | Where an export stands, and the link to the file once it is done. | No |
+
+Nothing is ever deleted: every change can be undone, in the chat or in Kaps.
+
+Some steps run on your own computer, for free: adding a video without a link, and exporting on your device. The
+answer then has a link; open it and keep the page open until it says it is done.
+
+## Hosted, with sign-in
+
+The same tools are served over Streamable HTTP for clients that sign in instead of taking a key. `dist/http.js` is that
+server as one function, `handle(request, env)`, for an edge function, a Cloudflare Worker or Node; `dist/node.js` runs
+it on a port:
+
+```sh
+KAPS_AUTH_SERVERS=https://your-sign-in.example node dist/node.js   # http://127.0.0.1:5731/mcp
 ```
 
-## License
+## Links
 
-This package is released under the [MIT License](./LICENSE) in this directory.
+[MCP Setup](https://kaps.ai/#/info/mcp) · [API](https://kaps.ai/#/info/api) ·
+[Privacy Policy](https://kaps.ai/#/info/privacy) · [Terms of Service](https://kaps.ai/#/info/terms) ·
+[Issues](https://github.com/webtonicAI/Kaps-Community/issues) · [support@kaps.ai](mailto:support@kaps.ai)
